@@ -16,9 +16,12 @@ ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' $APP/Info.plist)
 xcrun simctl launch --stdout=$PWD/../shots/app.log --stderr=$PWD/../shots/app.log $D $ID
 sleep 1
 xcrun --sdk iphonesimulator clang -target arm64-apple-ios16.0-simulator -dynamiclib -fobjc-arc -framework UIKit -framework Foundation ../scripts/nav.m -o nav.dylib; codesign -f -s - nav.dylib
-for t in 0:news 2:settings -1:sidebar; do
-  xcrun simctl terminate $D $ID; sleep 2
-  SIMCTL_CHILD_NEKO_NAV=${t%:*} SIMCTL_CHILD_DYLD_INSERT_LIBRARIES=$PWD/nav.dylib xcrun simctl launch $D $ID
-  sleep 16; xcrun simctl io $D screenshot ../shots/ios-${t#*:}.png
-done
+S=$PWD/../shots
+while IFS='|' read -r name nav; do
+  xcrun simctl terminate $D $ID 2>/dev/null; sleep 1
+  SIMCTL_CHILD_NEKO_NAV="$nav" SIMCTL_CHILD_NEKO_DUMP=$S/ios-$name.txt SIMCTL_CHILD_DYLD_INSERT_LIBRARIES=$PWD/nav.dylib xcrun simctl launch --stdout=$S/log-$name.txt --stderr=$S/log-$name.txt $D $ID
+  n=$(echo "$nav" | tr ';' '\n' | wc -l)
+  sleep $((11 + 2*n))
+  xcrun simctl io $D screenshot $S/ios-$name.png
+done < ../scripts/states.txt
 true

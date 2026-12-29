@@ -1,0 +1,19 @@
+start|wait
+news|menu 0
+settings|menu 2
+sidebar|side
+sec0|menu 2;sel 0 0
+sec1|menu 2;sel 1 0
+sec2|menu 2;sel 2 0
+sec3|menu 2;sel 3 0
+sec4|menu 2;sel 4 0
+sec5|menu 2;sel 5 0
+help|menu 2;sel 0 0;help
+renderer|menu 2;sel 1 0;sel 1 1
+runtimes|menu 2;sel 4 0;sel 4 1
+gamedir|sel 0 0
+editor|sel 1 0
+plus|plus
+account|acct
+version|version
+controls|menu 3
