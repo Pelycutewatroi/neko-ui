@@ -15,7 +15,7 @@ xcrun simctl install $D $APP
 ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' $APP/Info.plist)
 xcrun simctl launch --stdout=$PWD/../shots/app.log --stderr=$PWD/../shots/app.log $D $ID
 sleep 1
-xcrun --sdk iphonesimulator clang -target arm64-apple-ios16.0-simulator -dynamiclib -fobjc-arc -framework UIKit -framework Foundation ../scripts/nav.m -o nav.dylib; codesign -f -s - nav.dylib
+xcrun --sdk iphonesimulator clang -target arm64-apple-ios16.0-simulator -dynamiclib -fobjc-arc -framework UIKit -framework Foundation -framework CoreGraphics ../scripts/nav.m -o nav.dylib || exit 1; codesign -f -s - nav.dylib || exit 1
 S=$PWD/../shots
 while IFS='|' read -r name nav; do
   xcrun simctl terminate $D $ID 2>/dev/null; sleep 1
@@ -24,4 +24,4 @@ while IFS='|' read -r name nav; do
   sleep $((11 + 2*n))
   xcrun simctl io $D screenshot $S/ios-$name.png
 done < ../scripts/states.txt
-true
+ls $S/ios-*.txt >/dev/null || exit 1   # không có view dump = nav.dylib không chạy
