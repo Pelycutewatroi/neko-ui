@@ -14,14 +14,11 @@ xcrun simctl boot $D; xcrun simctl bootstatus $D -b; xcrun simctl ui $D appearan
 xcrun simctl install $D $APP
 ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' $APP/Info.plist)
 xcrun simctl launch --stdout=$PWD/../shots/app.log --stderr=$PWD/../shots/app.log $D $ID
-sleep 25; xcrun simctl io $D screenshot ../shots/ios-start.png
-brew tap facebook/fb && brew install idb-companion; python3 -m venv v && v/bin/pip -q install fb-idb
-v/bin/idb connect $D; v/bin/idb ui describe-all --udid $D > ../shots/ios-tree.json
-for n in News Settings Profiles; do
-  xy=$(python3 -c 'import json,sys
-for e in json.load(open("../shots/ios-tree.json")):
-    if e.get("AXLabel")==sys.argv[1]:
-        f=e["frame"]; print(int(f["x"]+f["width"]/2),int(f["y"]+f["height"]/2)); break' $n)
-  [ -n "$xy" ] && v/bin/idb ui tap $xy --udid $D && sleep 4 && xcrun simctl io $D screenshot ../shots/ios-$n.png
+sleep 1
+xcrun --sdk iphonesimulator clang -target arm64-apple-ios16.0-simulator -dynamiclib -fobjc-arc -framework UIKit -framework Foundation ../scripts/nav.m -o nav.dylib; codesign -f -s - nav.dylib
+for t in 0:news 2:settings -1:sidebar; do
+  xcrun simctl terminate $D $ID; sleep 2
+  SIMCTL_CHILD_NEKO_NAV=${t%:*} SIMCTL_CHILD_DYLD_INSERT_LIBRARIES=$PWD/nav.dylib xcrun simctl launch $D $ID
+  sleep 16; xcrun simctl io $D screenshot ../shots/ios-${t#*:}.png
 done
-cp ~/Library/Logs/DiagnosticReports/Neko* ../shots/ 2>/dev/null; true
+true
