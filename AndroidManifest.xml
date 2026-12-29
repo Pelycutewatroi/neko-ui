@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="n">
+<application android:label="Neko UI" android:icon="@drawable/appicon" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+<activity android:name=".M" android:exported="true" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity></application></manifest>
