@@ -1,0 +1,19 @@
+name: android
+on: { push: { paths-ignore: ['**.md'] }, workflow_dispatch: {} }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: NekoUI, path: out/NekoUI.apk }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 35, arch: x86_64, target: google_apis, profile: pixel_5, disable-animations: true, script: bash scripts/android-shots.sh }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-shots, path: shots }

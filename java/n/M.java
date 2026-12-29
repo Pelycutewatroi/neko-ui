@@ -4,8 +4,8 @@ public class M extends Activity {
  JSONObject d,s; int bg,bg2,fg,fg2,line,acc,sel; final int purple=0xFF7938A2; int page=1; boolean side=true,wide; boolean[] open=new boolean[16]; LinearLayout sidebar; FrameLayout content; TextView title;
  public void onCreate(Bundle b){super.onCreate(b);
   try{InputStream in=getAssets().open("ui.json");ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] x=new byte[4096];for(int n;(n=in.read(x))>0;)o.write(x,0,n);d=new JSONObject(o.toString("UTF-8"));s=d.getJSONObject("s");}catch(Exception e){throw new RuntimeException(e);}
-  build();}
- public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);side=true;build();}
+  page=getIntent().getIntExtra("page",1);build();}
+ public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);side=true;page=getIntent().getIntExtra("page",1);build();}
  int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
  String str(String k){return s.optString(k,k);}
  TextView tv(String t,float size,int color){TextView v=new TextView(this);v.setText(t);v.setTextSize(size);v.setTextColor(color);return v;}

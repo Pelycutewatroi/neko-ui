@@ -1,0 +1,15 @@
+name: ios-reference
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download ios-ref -p '*.ipa' -D ipa
+        env: { GH_TOKEN: '${{ github.token }}' }
+      - run: bash scripts/ios-shots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-shots, path: shots }
