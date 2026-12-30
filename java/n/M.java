@@ -55,7 +55,7 @@ public class M extends Activity {
   FrameLayout tog=new FrameLayout(this);tog.addView(new Ic("sidebar",ACC),at(26,26,17,0,0,0,0));press(tog,()->setSide(!side,true));bar.addView(tog,at(44,44,3,9,55,0,0));
   title=tv("",17,-1);title.setTypeface(Typeface.create("sans-serif-medium",0),1);title.setGravity(17);bar.addView(title,at(180,44,1,0,55,0,0));
   barRight=new FrameLayout(this);bar.addView(barRight,at(44,44,5,0,55,65,0));
-  ImageView av=img("defaultaccount");press(av,()->popup(av,new String[]{"Microsoft account","Local account"}));bar.addView(av,at(40,40,5,0,57,16,0));
+  ImageView av=img("defaultaccount");press(av,()->popup(av,new String[]{"＋  Add account"}));bar.addView(av,at(40,40,5,0,57,16,0));
   FrameLayout tb=new FrameLayout(this);tb.setBackgroundColor(0xF0101010);detail.addView(tb,at(-1,81,80,0,0,0,0));
   tb.addView(img("defaultprofile"),at(24,24,3,11,13,0,0));
   TextView vt=tv(version,17,-1);vt.setGravity(17);press(vt,()->picker(vt));tb.addView(vt,at(-1,41,48,40,5,79,0));
@@ -92,17 +92,17 @@ public class M extends Activity {
  void barIcon(String n,Runnable r){barRight.removeAllViews();if(n==null)return;FrameLayout f=new FrameLayout(this);f.addView(new Ic(n,ACC),at(24,24,17,0,0,0,0));press(f,r);barRight.addView(f,-1,-1);}
  void show(int p){page=p;content.removeAllViews();LinearLayout l=column(content);title.setText(str(p==0?"News":p==1?"Profiles":"Settings"));
   if(p==0){barIcon(null,null);LinearLayout c=card(20);c.setPadding(dp(20),dp(20),dp(16),dp(20));c.addView(tv("Neko Launcher",28,-1));TextView t=tv(str("summary"),17,0xFF98989F);t.setLineSpacing(dp(2),1);t.setPadding(0,dp(14),0,0);c.addView(t);add(l,c,-1,16,16);}
-  else if(p==1){barIcon("plus",()->popup(barRight,new String[]{"Vanilla","Fabric / Quilt","Forge"}));
+  else if(p==1){barIcon("plus",()->popup(barRight,new String[]{"#Create new profile","Vanilla","Fabric/Quilt","Forge","Modpack"}));
    header(l,str("instance"),32);LinearLayout a=card(10);row(a,57,new Ic("folder",ACC),24,str("gamedir"),"default",new Ic("right",0xFF5A5A5E),18,()->push(str("gamedir")));
    Sw sw=new Sw();row(a,105,new Ic("gear",ACC),24,str("sep"),str("sepd"),sw,51,sw::flip);add(l,a,-1,20,8);
-   header(l,str("plist"),42);LinearLayout b=card(10);row(b,57,img("defaultprofile"),22,"(Default)","latest-release",new Ic("right",0xFF5A5A5E),18,()->push("(Default)"));add(l,b,-1,20,8);}
+   header(l,str("plist"),42);LinearLayout b=card(10);row(b,57,img("defaultprofile"),22,"(Default)","latest-release",new Ic("right",0xFF5A5A5E),18,()->editor());add(l,b,-1,20,8);}
   else{barIcon("help",()->stub("Help"));JSONArray a=d.optJSONArray("prefs");for(int i=0;i<a.length();i++)section(l,a.optJSONObject(i),i);}}
  void section(LinearLayout l,JSONObject sec,int i){LinearLayout c=card(10),head=new LinearLayout(this),kids=new LinearLayout(this);head.setOrientation(1);kids.setOrientation(1);
   row(head,44,new Ic(sec.optString("icon"),ACC),22,sec.optString("title"),"",null,0,()->{open[i]=!open[i];kids.setVisibility(open[i]?0:8);if(open[i]){kids.setAlpha(0);kids.animate().alpha(1).setDuration(300).start();}});
   c.addView(head);c.addView(kids);c.setLayoutTransition(new LayoutTransition());l.setLayoutTransition(new LayoutTransition());
   JSONArray rs=sec.optJSONArray("rows");kids.addView(new View(this),-1,0);for(int j=0;j<rs.length();j++){JSONObject r=rs.optJSONObject(j);String t=r.optString("title"),ty=r.optString("type");View right;float rw=18;
-   if(ty.equals("typeSwitch")){right=new Sw();rw=51;}else if(ty.equals("typeSlider")){SeekBar b=new SeekBar(this);b.setMax(r.optInt("max")-r.optInt("min"));b.setProgress(b.getMax()/2);b.setThumbTintList(android.content.res.ColorStateList.valueOf(-1));b.setProgressTintList(android.content.res.ColorStateList.valueOf(ACC));right=b;rw=140;}else right=new Ic("right",0xFF5A5A5E);
-   row(kids,44,null,0,t,r.optString("detail"),right,rw,()->{if(right instanceof Sw)((Sw)right).flip();else push(t);});}
+   if(ty.equals("typeSwitch")){Sw w=new Sw();if(t.matches("(?i)check files.*|debug logging|hide main menu.*|maximum framerate|fullscreen airplay|timer query.*|hide controls.*")){w.on=true;w.x=1;}right=w;rw=51;}else if(ty.equals("typeSlider")){SeekBar b=new SeekBar(this);b.setMax(r.optInt("max")-r.optInt("min"));b.setProgress(t.startsWith("Resolution")?100-r.optInt("min"):b.getMax()/2);b.setThumbTintList(android.content.res.ColorStateList.valueOf(-1));b.setProgressTintList(android.content.res.ColorStateList.valueOf(ACC));right=b;rw=140;}else right=new Ic("right",0xFF5A5A5E);
+   row(kids,44,null,0,t,r.optString("detail"),right,rw,()->{if(right instanceof Sw)((Sw)right).flip();else if(t.equals("Renderer"))popup(right,new String[]{"#Change the OpenGL render engine to use.","✓ Auto: gl4es or ANGLE","holy gl4es - exports OpenGL 2.1","GL4ES Legacy (ZL2, up to Minecraft 1.21.4)","ANGLE (1.17+) - exports OpenGL 3.2 (Core Profile)","TinyGL4ANGLE (Metal)","MobileGlues (1.17+) - exports OpenGL 4.0","LTW (1.17+) - OpenGL 3.3 via OpenGL ES/Metal","Zink (Mesa 25) - iOS 26.2+, OpenGL 4.1","Zink (Mesa 26.3.1) - iOS 26.2+","GL4Metal (OpenGL 3.3, Java 25 unavailable)","MobileGL (Direct Vulkan)"});else push(t);});}
   kids.setVisibility(open[i]?0:8);add(l,c,-1,20,i==0?35:38);
   String foot=sec.optString("footer");if(foot.length()>0){TextView f=tv(foot,13,GREY);f.setLineSpacing(dp(1),1);add(l,f,-1,40,8);}}
  /* UINavigationController push: trang mới trượt từ phải, trang cũ lùi 30% */
@@ -110,11 +110,28 @@ public class M extends Activity {
   FrameLayout bar=new FrameLayout(this);bar.setBackgroundColor(CARD);page2.addView(bar,at(-1,99,48,0,0,0,0));
   FrameLayout back=new FrameLayout(this);back.addView(new Ic("back",ACC),at(22,22,17,0,0,0,0));bar.addView(back,at(44,44,3,4,55,0,0));
   TextView t=tv(name,17,-1);t.setGravity(17);t.setSingleLine();bar.addView(t,at(260,44,1,0,55,0,0));
-  TextView st=tv("Màn hình này chưa dựng (stub)",15,GREY);st.setGravity(17);page2.addView(st,-1,-1);
-  int w=detail.getWidth();page2.setTranslationX(w);detail.addView(page2);page2.animate().translationX(0).setDuration(350).setInterpolator(IOS).start();content.animate().translationX(-w*.3f).setDuration(350).setInterpolator(IOS).start();
+  FrameLayout body=new FrameLayout(this);page2.addView(body,at(-1,-1,0,0,99,0,0));LinearLayout bl=column(body);
+  if(name.equals("Manage runtimes")){runtimes(bl);bar.addView(new Ic("plus",ACC),at(22,22,5,0,66,18,0));}else if(name.equals(str("gamedir")))gamedirs(bl);else{TextView st=tv("Màn hình này chưa dựng (stub)",15,GREY);st.setGravity(17);add(bl,st,300,0,0);}
+  int w=detail.getWidth();page2.setTranslationX(w);detail.addView(page2,at(-1,-1,0,0,0,0,81));page2.animate().translationX(0).setDuration(350).setInterpolator(IOS).start();content.animate().translationX(-w*.3f).setDuration(350).setInterpolator(IOS).start();
   press(back,()->{page2.animate().translationX(w).setDuration(350).setInterpolator(IOS).withEndAction(()->detail.removeView(page2)).start();content.animate().translationX(0).setDuration(350).setInterpolator(IOS).start();});}
- void popup(View anchor,String[] items){LinearLayout l=card(13);PopupWindow w=new PopupWindow(l,dp(250),-2,true);
-  for(String it:items){TextView t=tv(it,17,-1);t.setPadding(dp(16),dp(13),dp(16),dp(13));cell(t,()->{w.dismiss();stub(it);});l.addView(t,-1,-2);View x=new View(this);x.setBackgroundColor(LINE);l.addView(x,-1,1);}
+ LinearLayout group(LinearLayout l,float top,String[][] rows){LinearLayout c=card(10);for(String[] r:rows)row(c,44,null,0,r[0],r[1],r[2].isEmpty()?null:tv(r[2],17,r[2].equals("✓")?ACC:GREY),r[2].equals("✓")?18:70,()->{});add(l,c,-1,20,top);return c;}
+ void foot(LinearLayout l,String t){add(l,tv(t,13,GREY),-1,40,8);}
+ void runtimes(LinearLayout l){header(l,"Preferred Java version",32);group(l,8,new String[][]{{"1.16.5 and older","","Java 8  ›"},{"1.17 and newer","","Java 17  ›"},{"Execute .jar","","Java 8  ›"}});
+  foot(l,"Minecraft 1.16.5 and older may run with a newer Java version, however compatibility with mods is not guaranteed. External runtimes can be placed in the \"java_runtimes\" folder. Changing Java version for \"Execute .jar\" only takes effect if the installer does not expect a newer Java version.");
+  String[][] v={{"8","1.8.0_462 - 99.8 MB","This is the default version for Minecraft 1.16.5 and older."},{"17","17.0.17 - 103 MB","This is the default version for Minecraft 1.17 and newer."},{"21","21.0.8 - 119.9 MB",""},{"25","25.0.1 - 120.1 MB",""}};
+  for(String[] r:v){header(l,"Java "+r[0],24);group(l,8,new String[][]{{"[Internal] java-"+r[0]+"-openjdk",r[1],"✓"}});if(!r[2].isEmpty())foot(l,r[2]);}}
+ void gamedirs(LinearLayout l){group(l,35,new String[][]{{"default","4 KB","✓"}});TextView a=tv("add game directory",17,GREY);add(l,a,-1,20,14);}
+ /* modal sheet trượt từ dưới lên */
+ void editor(){FrameLayout m=new FrameLayout(this);m.setClickable(true);m.setBackgroundColor(0x66000000);FrameLayout sh=new FrameLayout(this);sh.setBackground(round(SIDE,12));m.addView(sh,at(-1,-1,0,0,66,0,0));
+  Runnable close=()->sh.animate().translationY(root.getHeight()).setDuration(350).setInterpolator(IOS).withEndAction(()->root.removeView(m)).start();
+  TextView done=tv("Done",17,ACC);done.setPadding(dp(16),dp(16),dp(16),dp(16));press(done,close);sh.addView(done,at(-2,-2,51,0,0,0,0));
+  TextView t=tv("Edit profile",17,-1);t.setTypeface(Typeface.create("sans-serif-medium",0),1);t.setPadding(0,dp(16),0,0);sh.addView(t,at(-2,-2,49,0,0,0,0));
+  TextView x=tv("✕",17,GREY);x.setGravity(17);x.setBackground(round(SEL,15));press(x,close);sh.addView(x,at(30,30,53,0,11,16,0));
+  FrameLayout body=new FrameLayout(this);sh.addView(body,at(-1,-1,0,0,60,0,0));
+  group(column(body),10,new String[][]{{"Name","","(Default)"},{"Version","","latest-release"},{"Game directory",". -> /Documents/instances/default",""},{"Renderer","","(default) ›"},{"Touch controls","","(default) ›"},{"Gamepad controls","","(default) ›"},{"Preferred Java version","","(default) ›"},{"JVM Launch arguments","","(default)"}});
+  root.addView(m,-1,-1);sh.setTranslationY(getResources().getDisplayMetrics().heightPixels);sh.animate().translationY(0).setDuration(350).setInterpolator(IOS).start();}
+ void popup(View anchor,String[] items){LinearLayout l=card(13);ScrollView sc=new ScrollView(this);sc.addView(l);PopupWindow w=new PopupWindow(sc,dp(250),items.length>8?dp(560):-2,true);
+  for(String it:items){boolean h=it.startsWith("#");TextView t=tv(h?it.substring(1):it,h?13:17,h?GREY:-1);t.setPadding(dp(16),dp(13),dp(16),dp(13));if(!h)cell(t,()->{w.dismiss();stub(it);});l.addView(t,-1,-2);View x=new View(this);x.setBackgroundColor(LINE);l.addView(x,-1,1);}
   w.setElevation(dp(24));w.showAsDropDown(anchor,0,dp(6));l.setAlpha(0);l.setScaleX(.5f);l.setScaleY(.5f);l.setPivotX(dp(230));l.setPivotY(0);l.animate().alpha(1).scaleX(1).scaleY(1).setDuration(300).setInterpolator(IOS).start();}
  void picker(TextView target){Dialog g=new Dialog(this);g.requestWindowFeature(1);FrameLayout f=new FrameLayout(this);f.setBackgroundColor(CARD);
   String[] v={"(Default)","(Latest Snapshot)"};NumberPicker p=new NumberPicker(this);p.setMaxValue(1);p.setDisplayedValues(v);p.setDescendantFocusability(393216);f.addView(p,at(-1,216,48,0,44,0,24));
