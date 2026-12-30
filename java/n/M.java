@@ -58,7 +58,7 @@ public class M extends Activity {
   barRight=new FrameLayout(this);bar.addView(barRight,at(44,44,5,0,55,65,0));
   ImageView av=img("defaultaccount");press(av,()->popup(av,new String[]{"＋  Add account"}));bar.addView(av,at(40,40,5,0,57,16,0));
   FrameLayout tb=new FrameLayout(this);tb.setBackgroundColor(0xF0101010);detail.addView(tb,at(-1,81,80,0,0,0,0));
-  tb.addView(img("defaultprofile"),at(24,24,3,11,13,0,0));
+  tb.addView(img("defaultprofile"),at(34,34,3,6,8,0,0));
   TextView vt=tv(version,17,-1);vt.setGravity(17);press(vt,()->picker(vt));tb.addView(vt,at(-1,41,48,40,5,79,0));
   tb.addView(img("spinnerarrow"),at(24,24,5,0,13,87,0));
   TextView play=tv(str("play"),17,-1);play.setGravity(17);play.setBackground(round(PURPLE,6));press(play,()->stub(str("play")));tb.addView(play,at(79,41,5,0,5,0,0));
@@ -110,13 +110,15 @@ public class M extends Activity {
  /* UINavigationController push: trang mới trượt từ phải, trang cũ lùi 30% */
  void push(String name){FrameLayout page2=new FrameLayout(this);page2.setBackgroundColor(BG);page2.setClickable(true);
   FrameLayout bar=new FrameLayout(this);bar.setBackgroundColor(CARD);page2.addView(bar,at(-1,99,48,0,0,0,0));
-  FrameLayout back=new FrameLayout(this);back.addView(new Ic("back",ACC),at(22,22,17,0,0,0,0));bar.addView(back,at(44,44,3,4,55,0,0));
+  FrameLayout back=new FrameLayout(this);back.addView(new Ic("back",ACC),at(22,22,17,0,0,0,0));bar.addView(back,at(44,44,3,48,55,0,0));
+  FrameLayout tg=new FrameLayout(this);tg.addView(new Ic("sidebar",ACC),at(26,26,17,0,0,0,0));press(tg,()->setSide(true,true));bar.addView(tg,at(44,44,3,9,55,0,0));
   TextView t=tv(name,17,-1);t.setGravity(17);t.setSingleLine();bar.addView(t,at(260,44,1,0,55,0,0));
   FrameLayout body=new FrameLayout(this);page2.addView(body,at(-1,-1,0,0,99,0,0));LinearLayout bl=column(body);
   if(name.equals("Manage runtimes")){runtimes(bl);bar.addView(new Ic("plus",ACC),at(22,22,5,0,66,18,0));}else if(name.equals(str("gamedir")))gamedirs(bl);else{TextView st=tv("Màn hình này chưa dựng (stub)",15,GREY);st.setGravity(17);add(bl,st,300,0,0);}
   int w=detail.getWidth();page2.setTranslationX(w);detail.addView(page2,at(-1,-1,0,0,0,0,81));page2.animate().translationX(0).setDuration(350).setInterpolator(IOS).start();content.animate().translationX(-w*.3f).setDuration(350).setInterpolator(IOS).start();
   press(back,()->{page2.animate().translationX(w).setDuration(350).setInterpolator(IOS).withEndAction(()->detail.removeView(page2)).start();content.animate().translationX(0).setDuration(350).setInterpolator(IOS).start();});}
- LinearLayout group(LinearLayout l,float top,String[][] rows){LinearLayout c=card(10);for(String[] r:rows)row(c,44,null,0,r[0],r[1],r[2].isEmpty()?null:tv(r[2],17,r[2].equals("✓")?ACC:GREY),r[2].equals("✓")?18:70,()->{});add(l,c,-1,20,top);return c;}
+ LinearLayout group(LinearLayout l,float top,String[][] rows){LinearLayout c=card(10);for(String[] r:rows)row(c,44,null,0,r[0],r[1],r[2].isEmpty()?null:val(r[2]),r[2].equals("✓")?18:110,()->{});add(l,c,-1,20,top);return c;}
+ TextView val(String t){TextView v=tv(t,17,t.equals("✓")?ACC:GREY);v.setGravity(Gravity.END);v.setSingleLine();return v;}
  void foot(LinearLayout l,String t){add(l,tv(t,13,GREY),-1,40,8);}
  void runtimes(LinearLayout l){header(l,"Preferred Java version",32);group(l,8,new String[][]{{"1.16.5 and older","","Java 8  ›"},{"1.17 and newer","","Java 17  ›"},{"Execute .jar","","Java 8  ›"}});
   foot(l,"Minecraft 1.16.5 and older may run with a newer Java version, however compatibility with mods is not guaranteed. External runtimes can be placed in the \"java_runtimes\" folder. Changing Java version for \"Execute .jar\" only takes effect if the installer does not expect a newer Java version.");
