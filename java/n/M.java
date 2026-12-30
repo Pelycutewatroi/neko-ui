@@ -9,7 +9,8 @@ public class M extends Activity {
   try{InputStream in=getAssets().open("ui.json");ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] x=new byte[4096];for(int n;(n=in.read(x))>0;)o.write(x,0,n);d=new JSONObject(o.toString("UTF-8"));s=d.getJSONObject("s");}catch(Exception e){throw new RuntimeException(e);}
   page=getIntent().getIntExtra("page",1);side=getIntent().getBooleanExtra("side",false);
   Window w=getWindow();w.setStatusBarColor(0);w.setNavigationBarColor(0);w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-  build();}
+  build();
+  String o=getIntent().getStringExtra("open");if(o!=null)root.postDelayed(()->{if(o.equals("editor"))editor();else push(o.equals("runtimes")?"Manage runtimes":str("gamedir"));},600);}
  public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);build();}
  int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
  String str(String k){return s.optString(k,k);}
@@ -67,6 +68,7 @@ public class M extends Activity {
   if(!wide)root.addView(dim,at(-1,-1,0,0,0,0,0));
   root.addView(sidebar,at(320,-1,3,0,0,0,0));setContentView(root);
   if(wide)side=true;setSide(side,false);show(page);}
+
  void setSide(boolean v,boolean anim){side=v;long t=anim?350:0;sidebar.animate().translationX(v?0:-dp(320)).setDuration(t).setInterpolator(IOS).start();
   if(wide){FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)detail.getLayoutParams();ValueAnimator a=ValueAnimator.ofInt(p.leftMargin,v?dp(320):0);a.setDuration(t);a.setInterpolator(IOS);a.addUpdateListener(q->{p.leftMargin=(int)q.getAnimatedValue();detail.setLayoutParams(p);});a.start();return;}
   if(v)dim.setVisibility(0);dim.animate().alpha(v?1:0).setDuration(t).withEndAction(()->{if(!side)dim.setVisibility(8);}).start();}
